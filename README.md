@@ -51,7 +51,7 @@ vsce package
 | 粘贴 | 从当前列开始填入，超出 80 列的字符自动折到续行 |
 | 导出图片 | 点击表格右上角按钮，导出 PNG 到指定位置 |
 
-示例程序见 [`example.f`](example.f)：
+示例程序：
 
 ```fortran
 00010  PROGRAM DEMO                                                     NOTE0001
