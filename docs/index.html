@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<!--
+Copyright 2024-2026 Yu Hongbo <yuhongbo@member.fsf.org>, 
+  CNOCTAVE <cnoctave@qq.com>
+
+Copying and distribution of this file, with or without modification,
+are permitted in any medium without royalty provided the copyright
+notice and this notice are preserved.  This file is offered as-is,
+without any warranty.
+-->
+
+<head>
+    <meta charset="utf-8">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="msapplication-tap-highlight" content="no">
+    <meta name="viewport" content="width=device-width,user-scalable=no,initial-scale=1,maximum-scale=1,minimum-scale=1">
+    <meta name="theme-color" content="#00B4FF">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="msapplication-TileImage" content="favicon.ico">
+    <meta name="msapplication-TileColor" content="#000000">
+    <meta name="apple-mobile-web-app-title" content="FORTRAN 77 固定格式表格文档">
+    <link href="https://fonts.googleapis.com/css?family=Material+Icons" rel="stylesheet" type="text/css">
+    <link href="https://use.fontawesome.com/releases/v5.15.4/css/all.css" rel="stylesheet" type="text/css">
+    <link href="https://use.fontawesome.com/releases/v6.1.1/css/all.css" rel="stylesheet" type="text/css">
+    <link href="https://cdn.jsdelivr.net/npm/animate.css@^4.0.0/animate.min.css" rel="stylesheet" type="text/css">
+    <link href="https://cdn.jsdelivr.net/npm/quasar@2.17.0/dist/quasar.prod.css" rel="stylesheet" type="text/css">
+    <link href="assets/main.css" rel="stylesheet" type="text/css">
+    <title>FORTRAN 77 固定格式表格文档</title>
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+    <meta name="title" content="FORTRAN 77 固定格式表格文档" data-qmeta="title">
+    <meta property="og:title" content="FORTRAN 77 固定格式表格文档" data-qmeta="ogTitle">
+    <meta name="twitter:title" content="FORTRAN 77 固定格式表格文档" data-qmeta="twitterTitle">
+    <meta name="description" content="FORTRAN 77 固定格式表格是一个 VS Code 扩展，它把编辑区显示为 80 列固定格式表格（带列号表头），并对列格式错误着色提示。"
+        data-qmeta="description">
+    <meta property="og:description" content="FORTRAN 77 固定格式表格是一个 VS Code 扩展，它把编辑区显示为 80 列固定格式表格（带列号表头），并对列格式错误着色提示。"
+        data-qmeta="ogDesc">
+    <meta name="twitter:description" content="FORTRAN 77 固定格式表格是一个 VS Code 扩展，它把编辑区显示为 80 列固定格式表格（带列号表头），并对列格式错误着色提示。"
+        data-qmeta="twitterDesc">
+</head>
+
+<body>
+    <div id="q-app">
+        <q-layout view="hHh LpR fFf">
+            <q-header elevated class="bg-primary text-white">
+                <q-toolbar class="bg-primary text-white q-ny-md shadow-2">
+                    <q-btn stretch flat label="Octave中文网" @click="goTo('http://cnoctave.top')"></q-btn>
+                    <q-separator dark vertical></q-separator>
+                    <q-btn stretch flat label="FORTRAN 77 固定格式表格文档"
+                        @click="scrollToTop()"></q-btn>
+                    <q-separator dark vertical></q-separator>
+                    <q-space></q-space>
+                    <q-separator dark vertical></q-separator>
+                    <q-btn-dropdown stretch flat icon="translate" label="切换文档语言">
+                        <q-list>
+                            <q-item clickable v-close-popup @click="goTo('index.html')">
+                                <q-item-section>
+                                    <q-item-label style="line-break: anywhere;">zh-CN 简体中文</q-item-label>
+                                </q-item-section>
+                            </q-item>
+                        </q-list>
+                    </q-btn-dropdown>
+                    <q-separator dark vertical></q-separator>
+                    <q-btn stretch flat label="中文版Octave文档" @click="goTo('http://docs.cnoctave.top')"></q-btn>
+                    <q-separator dark vertical></q-separator>
+                    <q-btn stretch flat label="学术交流论坛" @click="goTo('http://forum.cnoctave.top')"></q-btn>
+                    <q-separator dark vertical></q-separator>
+                    <q-btn stretch flat label="新闻" @click="goTo('https://octave.org/news.html')"></q-btn>
+                    <q-separator dark vertical></q-separator>
+                    <q-btn stretch flat label="使用方法" @click="goTo('https://wiki.octave.org/Using_Octave')"></q-btn>
+                    <q-separator dark vertical></q-separator>
+                    <q-btn stretch flat label="免费下载" @click="goTo('https://octave.org/download')"></q-btn>
+                </q-toolbar>
+            </q-header>
+            <q-drawer class="bg-primary" show-if-above v-model="leftDrawerOpen" side="left" bordered elevated>
+                <q-list class="title1 text-white bg-primary">
+                    <q-item clickable v-ripple @click="goToID('#homepage')">
+                        <q-item-section avatar>
+                            <q-icon name="help"></q-icon>
+                        </q-item-section>
+                        <q-item-section>
+                            项目首页
+                        </q-item-section>
+                    </q-item>
+                    <q-item clickable v-ripple @click="goToID('#install_extension')">
+                        <q-item-section avatar>
+                            <q-icon name="help"></q-icon>
+                        </q-item-section>
+                        <q-item-section>
+                            安装扩展
+                        </q-item-section>
+                    </q-item>
+                    <q-item clickable v-ripple @click="goToID('#source_code_install')">
+                        <q-item-section avatar>
+                            <q-icon name="help"></q-icon>
+                        </q-item-section>
+                        <q-item-section>
+                            源码安装
+                        </q-item-section>
+                    </q-item>
+                    <q-item clickable v-ripple @click="goToID('#commands_and_shortcuts')">
+                        <q-item-section avatar>
+                            <q-icon name="help"></q-icon>
+                        </q-item-section>
+                        <q-item-section>
+                            命令与快捷键
+                        </q-item-section>
+                    </q-item>
+                    <q-item clickable v-ripple @click="goToID('#how_to_use')">
+                        <q-item-section avatar>
+                            <q-icon name="help"></q-icon>
+                        </q-item-section>
+                        <q-item-section>
+                            如何使用
+                        </q-item-section>
+                    </q-item>
+                    <q-item clickable v-ripple @click="goToID('#development_environment')">
+                        <q-item-section avatar>
+                            <q-icon name="help"></q-icon>
+                        </q-item-section>
+                        <q-item-section>
+                            开发环境
+                        </q-item-section>
+                    </q-item>
+                    <q-item clickable v-ripple @click="goToID('#detail_contents_of_extension')">
+                        <q-item-section avatar>
+                            <q-icon name="help"></q-icon>
+                        </q-item-section>
+                        <q-item-section>
+                            扩展中的详细内容
+                        </q-item-section>
+                    </q-item>
+                    <q-item clickable v-ripple @click="goToID('#references')">
+                        <q-item-section avatar>
+                            <q-icon name="help"></q-icon>
+                        </q-item-section>
+                        <q-item-section>
+                            引用fortran77-table-style-ui
+                        </q-item-section>
+                    </q-item>
+                </q-list>
+            </q-drawer>
+
+            <q-page-container>
+                <div style="position: relative;">
+                    <q-img src="pic/banner0.png" spinner-color="white" style="width: 100%; height: 300px;"></q-img>
+                    <div class="q-mx-md rainbow-text" style="position: absolute; left: 0%; top: 0%;">
+                        FORTRAN 77 固定格式表格文档
+                    </div>
+                </div>
+
+                <div class="container">
+                    <div class="main">
+                        <div class="text-h5 q-ma-md text-red-10">欢迎广大开发者将此文档翻译为其他语言。</div>
+                        <q-btn id="homepage" class="title1 text-white bg-primary" stretch flat
+                            label="项目首页：https://github.com/CNOCTAVE/fortran77_table_style_ui_extension"
+                            @click="goTo('https://github.com/CNOCTAVE/fortran77_table_style_ui_extension')"></q-btn>
+                        <q-separator></q-separator>
+                        <div id="install_extension" class="title1 q-ma-md text-primary">安装扩展</div>
+                        <p class="q-ma-md">fortran77-table-style-ui 是一个 VS Code 扩展，需要 VS Code 1.75.0 或更高版本。</p>
+                        <div class="text-h5 q-ma-md text-red-10">通过 VSIX 文件安装，步骤如下：</div>
+                        <p class="q-ma-md">1. 在 VS Code 中打开扩展视图（Ctrl+Shift+X）。</p>
+                        <p class="q-ma-md">2. 点击右上角“...”菜单，选择“从 VSIX 安装...”，选中 fortran77-table-style-ui-0.1.0.vsix。</p>
+                        <p class="q-ma-md">3. 安装完成后，使用 Ctrl+Shift+P → Developer: Reload Window 重新加载窗口。</p>
+                        <div class="text-h5 q-ma-md text-red-10">也可以使用命令行安装，代码如下：</div>
+                        <p class="q-ma-md">$ code --install-extension fortran77-table-style-ui-0.1.0.vsix</p>
+                        <q-separator></q-separator>
+                        <div id="source_code_install" class="title1 q-ma-md text-primary">源码安装</div>
+                        <div class="text-h5 q-ma-md text-red-10">在 VS Code 中打开源码目录。</div>
+                        <div class="text-h5 q-ma-md text-red-10">安装 vsce，代码如下：</div>
+                        <p class="q-ma-md">$ npm install -g vsce</p>
+                        <div class="text-h5 q-ma-md text-red-10">打包 .vsix 文件，代码如下：</div>
+                        <p class="q-ma-md">$ vsce package</p>
+                        <div class="text-h5 q-ma-md text-red-10">在 VS Code 中右键点击 .vsix 文件即可安装扩展。</div>
+                        <q-separator></q-separator>
+                        <div id="commands_and_shortcuts" class="title1 q-ma-md text-primary">命令与快捷键</div>
+                        <div class="text-h5 q-ma-md text-red-10">打开表格视图的命令：</div>
+                        <p class="q-ma-md">Ctrl+Shift+P → FORTRAN77: 以 80 列固定格式表格打开（fortran77.openTableView）</p>
+                        <p class="q-ma-md">也可以点击编辑器标题栏右侧的表格图标切换视图。</p>
+                        <div class="text-h5 q-ma-md text-red-10">表格内的常用操作：</div>
+                        <p class="q-ma-md">方向键 / Tab：在单元格之间移动（Shift+Tab 反向移动）。</p>
+                        <p class="q-ma-md">Enter：插入新行，无续行标记，行号递增；光标后的字符移到新行代码区。</p>
+                        <p class="q-ma-md">Ctrl+Z / Ctrl+Y：撤销 / 重做，多行替换合并为一个撤销步骤。</p>
+                        <p class="q-ma-md">鼠标拖动：选中一个或多个单元格，可跨行，输入内容即替换选区。</p>
+                        <p class="q-ma-md">粘贴：从当前列开始填入，超出 80 列的字符自动折到续行。</p>
+                        <p class="q-ma-md">导出图片：点击表格右上角的“导出图片”按钮，选择位置和文件名后导出 PNG。</p>
+                        <q-separator></q-separator>
+                        <div id="how_to_use" class="title1 q-ma-md text-primary">如何使用</div>
+                        <div class="text-h5 q-ma-md text-red-10">
+                            打开 .f、.for、.f77、.F、.FOR 或 .F77 文件时，默认以 80 列固定格式表格显示；也可使用上述命令手动切换。</div>
+                        <div class="text-h5 q-ma-md text-red-10">表格有两行表头：第一行是分区名称，第二行是列号 1-80。</div>
+                        <p class="q-ma-md">第 1-6 列：行号；第 7 列：续行标记；第 8-72 列：核心代码；第 73-80 列：注释或自定义序列号。</p>
+                        <div class="text-h5 q-ma-md text-red-10">校验着色规则：</div>
+                        <p class="q-ma-md">不支持的字符标浅红，其所在行和列标深红；非法行号或行号非递增时行号标浅红、整行标深红。</p>
+                        <p class="q-ma-md">在标红处悬停鼠标可查看错误原因；同样的问题也会显示在 VS Code 的“问题”面板中。</p>
+                        <p class="q-ma-md">单元格宽度根据编辑器字体实时自适应，列数固定为 80 列，不受其他插件修改字体大小的影响。</p>
+                        <div class="text-h5 q-ma-md text-red-10">示例程序（example.f）：</div>
+                        <pre class="q-ma-md" style="font-family: monospace; overflow-x: auto;">00010  PROGRAM DEMO                                                     NOTE0001
+00020  INTEGER I, SUM, A(10)                                            NOTE0002
+00030  SUM = 0                                                          NOTE0003
+00040  DO 00080 I = 1, 10                                               NOTE0004
+00050  A(I) = I * I                                                     NOTE0005
+00060  SUM = SUM + A(I) + I*I + I*I*I +                                 NOTE0006
+      1I*I*I*I                                                          CONT0006
+00070  WRITE(*,*) I, A(I), SUM                                          NOTE0007
+00080  CONTINUE                                                         NOTE0008
+00090  WRITE(*,*) 999, SUM                                              NOTE0009
+00100  END                                                              NOTE0010</pre>
+                        <q-separator></q-separator>
+                        <div id="development_environment" class="title1 q-ma-md text-primary">开发环境</div>
+                        <div class="text-h5 q-ma-md text-red-10">安装 vsce，代码如下：</div>
+                        <p class="q-ma-md">$ npm install -g vsce</p>
+                        <div class="text-h5 q-ma-md text-red-10">打包扩展，代码如下：</div>
+                        <p class="q-ma-md">$ vsce package</p>
+                        <div class="text-h5 q-ma-md text-red-10">运行校验器单元测试，代码如下：</div>
+                        <p class="q-ma-md">$ npm test</p>
+                        <div class="text-h5 q-ma-md text-red-10">主要文件：extension.js（扩展入口）、src/（校验与表格编辑器逻辑）、media/（表格样式与脚本）、test/（单元测试）。</div>
+                        <q-separator></q-separator>
+                        <div id="detail_contents_of_extension" class="title1 q-ma-md text-primary">扩展中的详细内容</div>
+                        <div v-for="(v, k) in details" :key="k"
+                            style="border: 1px grey solid; border-radius: 5px; margin: 0px 0px 5px 0px;">
+                            <div class="text-h5 q-ma-md bg-red-10 text-white">{{k}}</div>
+                            <div class="text-h5 q-ma-md text-red-10" style="background: #f8dbde;">命令 / 配置项：</div>
+                            <p class="q-ma-md">{{v.prefix}}</p>
+                            <div class="text-h5 q-ma-md text-red-10" style="background: #f8dbde;">说明要点：</div>
+                            <div v-for="(v1, k1) in v.body" :key="k1">
+                                <p class="q-ma-md" style="white-space-collapse: preserve;">{{v1}}</p>
+                            </div>
+                            <div class="text-h5 q-ma-md text-red-10" style="background: #f8dbde;">描述：</div>
+                            <p class="q-ma-md">{{v.description}}</p>
+                            <q-separator></q-separator>
+                        </div>
+                        <q-separator></q-separator>
+                        <div id="references" class="title1 q-ma-md text-primary">
+                            引用fortran77-table-style-ui</div>
+                        <div class="text-h5 q-ma-md text-red-10">
+                            如果你在学术研究中使用fortran77-table-style-ui，那么可以按需引用以下内容。</div>
+                        <div class="text-h5 q-ma-md text-red-10">fortran77-table-style-ui源码(BibTeX)</div>
+                        <p class="q-ma-md">@misc{CNOCTAVE2026,
+                            author = {Yu Hongbo, },
+                            title = {fortran77-table-style-ui},
+                            year = {2026},
+                            howpublished = {VS Code Extension, version 0.1.0},
+                            }</p>
+                        <div class="text-h5 q-ma-md text-red-10">fortran77-table-style-ui文档(BibTeX)</div>
+                        <p class="q-ma-md">@techreport{CNOCTAVE2026,
+                            author = {Yu Hongbo, },
+                            title = {FORTRAN 77 固定格式表格文档},
+                            institution = {BA DU XIN SHANG},
+                            year = {2026},
+                            number = {1},
+                            month = {12},
+                            }</p>
+                    </div>
+                </div>
+                <q-toolbar class="bg-grey-8 text-white q-my-md shadow-2">
+                    <q-btn-dropdown stretch flat label="版权所有 ©">
+                        <q-list>
+                            <q-item clickable v-close-popup @click="goTo('http://cnoctave.top')">
+                                <q-item-section>
+                                    <q-item-label style="line-break: anywhere;">© 2024-2026 CNOCTAVE</q-item-label>
+                                </q-item-section>
+                            </q-item>
+                            <q-item clickable v-close-popup @click="goTo('https://orcid.org/0009-0007-9436-4161')">
+                                <q-item-section>
+                                    <q-item-label style="line-break: anywhere;">© 2024-2026 Yu Hongbo</q-item-label>
+                                </q-item-section>
+                            </q-item>
+                        </q-list>
+                    </q-btn-dropdown>
+                    <q-separator dark vertical></q-separator>
+                    <q-btn stretch flat
+                        label="此文档受Creative Commons Attribution-NoDerivatives 4.0 International License协议保护。"
+                        @click="goTo('https://creativecommons.org/licenses/by-nd/4.0/')"></q-btn>
+                    <q-separator dark vertical></q-separator>
+                    <q-btn stretch flat label="下载此文档的源码"
+                        @click="goTo('../')"></q-btn>
+                </q-toolbar>
+            </q-page-container>
+
+        </q-layout>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/quasar@2.17.0/dist/quasar.umd.prod.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script>
+
+        const App = {
+            data() {
+                return {
+                    scrollToTop() {
+                        window.scrollTo(0, 0);
+                    },
+                    goTo(target) {
+                        window.open(target, '_blank');
+                    },
+                    goToID(target) {
+                        window.open(target, '_self');
+                    },
+                    leftDrawerOpen: true,
+                    get_details: async (page, size) => {
+                        Quasar.Loading.show({
+                            spinnerColor: 'white',
+                            messageColor: 'white',
+                            backgroundColor: 'black',
+                            message: '正在加载扩展中的详细内容'
+                        });
+                        const url = 'fortran77.json';
+                        let response = await axios.get(url);
+                        if (response.status !== 200) {
+                            Quasar.Loading.hide();
+                            Quasar.Notify.create({
+                                type: 'negative',
+                                message: '加载扩展中的详细内容失败。请检查网络连接'
+                            });
+                            this.details = {
+                                "加载扩展中的详细内容失败。请检查网络连接": {
+                                    "prefix": "",
+                                    "body": [
+                                    ],
+                                    "description": ""
+                                },
+                            };
+                            return;
+                        }
+                        else {
+                            Quasar.Loading.hide();
+                            this.details = response.data;
+                        }
+                    },
+                    details: {
+                        "正在加载扩展中的详细内容": {
+                            "prefix": "请耐心等待",
+                            "body": [
+                            ],
+                            "description": ""
+                        },
+                    },
+                };
+            },
+            beforeMount() {
+                this.get_details();
+            },
+        };
+        const app = Vue.createApp(App);
+
+        app.use(Quasar)
+        app.mount('#q-app')
+    </script>
+</body>
+
+</html>

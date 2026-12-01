@@ -1,0 +1,86 @@
+{
+  "name": "fortran77-table-style-ui",
+  "displayName": "FORTRAN 77 固定格式表格",
+  "description": "把编辑区显示为 FORTRAN 77 的 80 列固定格式表格（带列号表头），并对列格式错误着色提示。",
+  "version": "0.1.0",
+  "publisher": "local",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Visualization"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onCommand:fortran77.openTableView",
+    "onCustomEditor:fortran77.tableEditor"
+  ],
+  "contributes": {
+    "configurationDefaults": {
+      "workbench.editorAssociations": {
+        "*.f": "fortran77.tableEditor",
+        "*.for": "fortran77.tableEditor",
+        "*.f77": "fortran77.tableEditor",
+        "*.F": "fortran77.tableEditor",
+        "*.FOR": "fortran77.tableEditor",
+        "*.F77": "fortran77.tableEditor"
+      }
+    },
+    "customEditors": [
+      {
+        "viewType": "fortran77.tableEditor",
+        "displayName": "FORTRAN 77 固定格式表格 (80 列)",
+        "priority": "default",
+        "selector": [
+          { "filenamePattern": "*.f" },
+          { "filenamePattern": "*.for" },
+          { "filenamePattern": "*.f77" },
+          { "filenamePattern": "*.F" },
+          { "filenamePattern": "*.FOR" },
+          { "filenamePattern": "*.F77" }
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "fortran77.openTableView",
+        "title": "FORTRAN77: 以 80 列固定格式表格打开",
+        "icon": "$(table)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "fortran77.openTableView",
+          "when": "activeEditor",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "FORTRAN 77 表格",
+      "properties": {
+        "fortran77.strictCharacterSet": {
+          "type": "boolean",
+          "default": false,
+          "description": "严格模式：把小写字母也视为 FORTRAN 77 不支持的字符。默认允许小写（实际编译器普遍接受）。"
+        },
+        "fortran77.checkIdentificationField": {
+          "type": "boolean",
+          "default": false,
+          "description": "是否也对第 73-80 列（注释/序列号区）做字符集校验。默认只校验第 1-72 列。"
+        },
+        "fortran77.showProblems": {
+          "type": "boolean",
+          "default": true,
+          "description": "是否把校验结果显示在 VS Code 的问题面板和编辑器波浪线中。"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}

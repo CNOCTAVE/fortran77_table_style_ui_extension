@@ -1,0 +1,291 @@
+:root {
+  --cell-w: 1.65ch;
+  --gutter-w: 4.2ch;
+  --row-h: calc(var(--cell-w) * 1.08);
+  --bg: var(--vscode-editor-background, #1e1e1e);
+  --fg: var(--vscode-editor-foreground, #d4d4d4);
+  --line: var(--vscode-panel-border, #4a4a4a);
+  --muted: var(--vscode-descriptionForeground, #9d9d9d);
+  --light-red: #ffb3b3;
+  --light-red-fg: #5a0000;
+  --dark-red: #8b0000;
+  --dark-red-tint: rgba(139, 0, 0, 0.22);
+  --cont-blue: #b9d5ff;
+  --zone-seq: var(--vscode-editorGutter-background, #252526);
+  --zone-code: rgba(255, 255, 255, 0.04);
+  --zone-id: rgba(100, 150, 100, 0.10);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--vscode-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  font-size: 12px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.toolbar .title {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  vertical-align: middle;
+}
+
+.swatch-badchar { background: var(--light-red); }
+.swatch-dark { background: var(--dark-red); }
+.swatch-cont { background: var(--cont-blue); }
+
+/* 不可见的字体测量探针：随编辑器字体实时变化，用于自适应计算列宽 */
+#font-probe {
+  position: absolute;
+  left: -10000px;
+  top: 0;
+  visibility: hidden;
+  white-space: pre;
+  font-family: var(--vscode-editor-font-family, Consolas, "Courier New", monospace);
+  font-size: var(--vscode-editor-font-size, 13px);
+}
+
+.subbar {
+  padding: 5px 12px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  font-size: 11px;
+}
+
+.grid-wrap {
+  overflow: auto;
+  padding: 0 10px 16px;
+  max-width: 100%;
+}
+
+#grid {
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-family: var(--vscode-editor-font-family, Consolas, "Courier New", monospace);
+  font-size: var(--vscode-editor-font-size, 13px);
+}
+
+#grid col.gutter-col { width: var(--gutter-w); }
+#grid col.data-col { width: var(--cell-w); }
+
+#grid th,
+#grid td {
+  height: var(--row-h);
+  line-height: var(--row-h);
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--line);
+  text-align: center;
+  font-weight: normal;
+  white-space: nowrap;
+}
+
+/* 顶部两行表头固定 */
+.zone-row th,
+.num-row th {
+  position: sticky;
+  z-index: 5;
+  background: var(--zone-seq);
+}
+
+.zone-row th { top: 0; }
+.num-row th { top: var(--row-h); }
+
+.zone-corner,
+.num-corner,
+.row-head {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  background: var(--zone-seq);
+  color: var(--muted);
+}
+
+.zone-corner,
+.num-corner { z-index: 6; }
+
+.zone { font-size: 0.82em; color: var(--fg); }
+.zone-seq { background: rgba(120, 160, 255, 0.16); }
+.zone-cont { background: rgba(255, 190, 100, 0.20); }
+.zone-code { background: rgba(255, 255, 255, 0.06); }
+.zone-id { background: var(--zone-id); }
+
+.col-head {
+  font-size: 0.78em;
+  color: var(--muted);
+  min-width: var(--cell-w);
+}
+
+/* 四个分区的边界线（第 7、8、73 列左缘） */
+#grid [data-col="7"],
+#grid [data-col="8"],
+#grid [data-col="73"] {
+  border-left: 2px solid var(--fg);
+}
+
+.row-head {
+  font-size: 0.82em;
+  color: var(--muted);
+  width: var(--gutter-w);
+}
+
+.cell { position: relative; }
+
+.cell-input {
+  display: block;
+  width: 100%;
+  height: var(--row-h);
+  line-height: var(--row-h);
+  padding: 0;
+  margin: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  text-align: center;
+  caret-color: var(--fg);
+}
+
+.cell-input:focus {
+  background: rgba(0, 120, 215, 0.28);
+  outline: 1px solid var(--vscode-focusBorder, #007fd4);
+  outline-offset: -1px;
+}
+
+/* 导出图片按钮与弹窗 */
+.export-btn {
+  margin-left: auto;
+  padding: 4px 12px;
+  background: var(--vscode-button-background, #007acc);
+  color: var(--vscode-button-foreground, #fff);
+  border: 1px solid transparent;
+  border-radius: 2px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--vscode-font-size, 13px);
+}
+.export-btn:hover { background: var(--vscode-button-hoverBackground, #025ea6); }
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 200;
+}
+.modal-backdrop.open { display: flex; }
+
+.modal {
+  width: min(460px, calc(100vw - 32px));
+  padding: 18px 20px;
+  background: var(--vscode-editorWidget-background, #252526);
+  color: var(--vscode-editorWidget-foreground, #d4d4d4);
+  border: 1px solid var(--vscode-editorWidget-border, #454545);
+  border-radius: 5px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6);
+  font-family: var(--vscode-font-family, sans-serif);
+  font-size: var(--vscode-font-size, 13px);
+}
+.modal h3 { margin: 0 0 14px; font-size: 15px; }
+.modal-row { display: block; margin-bottom: 14px; }
+.modal-row > span { display: block; margin-bottom: 6px; }
+.modal-input-line { display: flex; gap: 6px; }
+.modal input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 7px;
+  background: var(--vscode-input-background, #3c3c3c);
+  color: var(--vscode-input-foreground, #d4d4d4);
+  border: 1px solid var(--vscode-input-border, #555);
+  border-radius: 2px;
+  font-family: inherit;
+  font-size: inherit;
+}
+.modal-row > input[type="text"] { width: 100%; box-sizing: border-box; }
+.modal input:focus { outline: 1px solid var(--vscode-focusBorder, #007fd4); }
+.modal button {
+  padding: 5px 12px;
+  background: var(--vscode-button-background, #007acc);
+  color: var(--vscode-button-foreground, #fff);
+  border: 1px solid transparent;
+  border-radius: 2px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
+}
+.modal button:hover { background: var(--vscode-button-hoverBackground, #025ea6); }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.modal-status { margin-top: 10px; min-height: 16px; color: var(--vscode-descriptionForeground, #9d9d9d); font-size: 12px; }
+
+/* 校验错误的悬浮说明 */
+.tooltip {
+  position: fixed;
+  display: none;
+  max-width: 340px;
+  padding: 6px 9px;
+  background: var(--vscode-editorWidget-background, #252526);
+  color: var(--vscode-editorWidget-foreground, #d4d4d4);
+  border: 1px solid var(--vscode-editorWidget-border, #454545);
+  border-radius: 3px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  font-size: 12px;
+  line-height: 1.5;
+  z-index: 100;
+  pointer-events: none;
+  white-space: normal;
+}
+
+/* 鼠标拖选的单元格 */
+.cell.cell-selected {
+  background: rgba(0, 120, 215, 0.38);
+  box-shadow: inset 0 0 0 1px var(--vscode-focusBorder, #007fd4);
+}
+.cell.cell-selected .cell-input { background: transparent; }
+
+/* 规则 1：非法字符浅红；其所在行、列深红 */
+.bad-char .cell-input { background: var(--light-red); color: var(--light-red-fg); font-weight: 700; }
+
+/* 规则 2/3：行号字段浅红；整行深红 */
+.bad-seq .cell-input { background: var(--light-red); color: var(--light-red-fg); font-weight: 700; }
+
+/* 行 / 列深红标识 */
+.err-row > .row-head { background: var(--dark-red); color: #fff; font-weight: 700; }
+.err-col.col-head { background: var(--dark-red); color: #fff; font-weight: 700; }
+.in-err-row { background: var(--dark-red-tint); }
+.in-err-col { background: var(--dark-red-tint); }
+
+/* 续行标记与超长行 */
+.cont-cell .cell-input { background: var(--cont-blue); color: #102a50; }
+.overflow-row .row-head { background: #a35400; color: #fff; font-weight: 700; }
