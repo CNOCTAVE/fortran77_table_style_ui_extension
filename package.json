@@ -2,8 +2,8 @@
   "name": "fortran77-table-style-ui",
   "displayName": "FORTRAN 77 固定格式表格",
   "description": "把编辑区显示为 FORTRAN 77 的 80 列固定格式表格（带列号表头），并对列格式错误着色提示。",
-  "version": "0.1.0",
-  "publisher": "local",
+  "version": "1.0.0",
+  "publisher": "cnoctave",
   "license": "MIT",
   "engines": {
     "vscode": "^1.75.0"
